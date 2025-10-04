@@ -1,0 +1,155 @@
+{% extends "Shym/HTML/base.html" %}
+{% block title %}Weather — Demo{% endblock %}
+
+{% block extra_head %}
+{# сюда можно кинуть page-specific css при желании #}
+{% endblock %}
+
+{% block content %}
+  <div class="top">
+    <div class="card current">
+      <div style="display:flex; align-items:center; gap:18px">
+        <div>
+          <div class="temp" id="temp">+21°</div>
+          <div class="conditions">
+            <div class="location" id="location">Шымкент, Шымкентский дендропарк</div>
+            <div class="meta"><div id="summary">Облачно с прояснениями</div><div id="feels">Ощущается как +18°</div></div>
+          </div>
+        </div>
+        <div style="margin-left:auto; text-align:right">
+          <div style="font-size:13px; color:var(--muted)">Ветер</div>
+          <div style="font-weight:600" id="wind">3 м/с, СЗ</div>
+          <div style="height:12px"></div>
+          <div style="font-size:13px; color:var(--muted)">Влажность</div>
+          <div style="font-weight:600" id="humidity">36%</div>
+        </div>
+      </div>
+      <div style="margin-top:12px"><div class="hourly" id="hourly"></div></div>
+    </div>
+
+    <div class="card" style="width:360px; display:flex; flex-direction:column; gap:12px">
+      <iframe
+        width="650"
+        height="450"
+        src="https://embed.windy.com/embed2.html?lat=42.315&lon=69.59&detailLat=42.315&detailLon=69.59&zoom=8&level=surface&overlay=wind&product=ecmwf"
+        frameborder="0">
+      </iframe>
+      <div style="display:flex; gap:8px; justify-content:space-between">
+        <button onclick="toggleFav()" style="padding:8px 12px; border-radius:10px; background:var(--glass); border:0; color:var(--muted)">Добавить в избранное</button>
+        <div style="color:var(--muted); font-size:13px">Последнее обновление: <span id="updated">сейчас</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards-row">
+    <div class="card small"><div style="font-weight:700; margin-bottom:6px">Завтра</div><div style="color:var(--muted)">+11°, на 11° холоднее, чем сегодня — дождь</div></div>
+    <div class="card small"><div style="font-weight:700; margin-bottom:6px">На этой неделе</div><div style="color:var(--muted)">Похолодает до +11° — почти без осадков</div></div>
+    <div class="card small"><div style="font-weight:700; margin-bottom:6px">Почувствуй себя</div><div style="color:var(--muted)" id="advice">Хорошо для прогулок</div></div>
+  </div>
+
+  <div class="card small">
+    <div style="font-weight:700; margin-bottom:8px">Дополнительно</div>
+    <div class="feels">
+      <div>Давление: <strong id="pressure">716</strong></div>
+      <div>Влажность: <strong id="humidity2">36%</strong></div>
+      <div>Ветер: <strong id="wind2">3 м/с</strong></div>
+    </div>
+  </div>
+
+  <div class="health">
+    <div class="hcard"><div class="title">УФ-индекс</div><div>3 — умеренный</div></div>
+    <div class="hcard"><div class="title">Пыльца</div><div>нет риска аллергии</div></div>
+    <div class="hcard"><div class="title">Магнитное поле</div><div>спокойное</div></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700; margin-bottom:8px">Прогноз на 10 дней</div>
+    <div class="ten-days" id="tendays"></div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // NASA API
+  async function fetchNASAData() {
+    try {
+      const res = await fetch("{% url 'Shym:get_nasa_data' %}");
+      const data = await res.json();
+      console.log("NASA APOD:", data);
+    } catch (err) { console.error("NASA error:", err); }
+  }
+
+  async function fetchNASAWeather() {
+    try {
+      const res = await fetch("{% url 'Shym:get_nasa_weather' %}");
+      const data = await res.json();
+      console.log("NASA Weather:", data);
+    } catch (err) { console.error("NASA weather error:", err); }
+  }
+
+  // Demo weather
+  function fetchWeather(){
+    return Promise.resolve({
+      location: 'Шымкент, Шымкентский дендропарк',
+      temp: 21, feels: 18, summary: 'Облачно с прояснениями. Ночью слабый дождь',
+      humidity: 36, pressure: 716, wind: '3 м/с, СЗ',
+      hourly: [
+        {time:'15:00', temp:21, icon:'⛅'},
+        {time:'16:00', temp:22, icon:'⛅'},
+        {time:'17:00', temp:21, icon:'🌤'},
+        {time:'18:00', temp:19, icon:'☁️'},
+        {time:'19:00', temp:17, icon:'🌥'},
+        {time:'20:00', temp:16, icon:'☁️'},
+        {time:'21:00', temp:15, icon:'☁️'}
+      ],
+      tendays:[
+        {day:'Вт',temp:22,low:6,icon:'⛅'},
+        {day:'Ср',temp:11,low:6,icon:'🌧'},
+        {day:'Чт',temp:19,low:7,icon:'☀️'},
+        {day:'Пт',temp:21,low:9,icon:'☀️'},
+        {day:'Сб',temp:23,low:9,icon:'☀️'},
+        {day:'Вс',temp:21,low:8,icon:'🌤'},
+        {day:'Пн',temp:21,low:8,icon:'☀️'},
+        {day:'Вт',temp:24,low:9,icon:'☀️'},
+        {day:'Ср',temp:23,low:12,icon:'🌤'},
+        {day:'Чт',temp:25,low:12,icon:'☀️'}
+      ]
+    });
+  }
+
+  function render(data){
+    document.getElementById('temp').textContent = (data.temp>0?'+':'')+data.temp+'°';
+    document.getElementById('location').textContent = data.location;
+    document.getElementById('summary').textContent = data.summary;
+    document.getElementById('feels').textContent = 'Ощущается как '+(data.feels>0?'+':'')+data.feels+'°';
+    document.getElementById('humidity').textContent = data.humidity+'%';
+    document.getElementById('humidity2').textContent = data.humidity+'%';
+    document.getElementById('pressure').textContent = data.pressure;
+    document.getElementById('wind').textContent = data.wind;
+    document.getElementById('wind2').textContent = data.wind;
+    document.getElementById('updated').textContent = new Date().toLocaleTimeString();
+
+    const hourly = document.getElementById('hourly'); hourly.innerHTML = '';
+    data.hourly.forEach(h => {
+      const el=document.createElement('div'); el.className='hour';
+      el.innerHTML=`<div class="time">${h.time}</div><div style="font-size:20px; margin-top:8px">${h.icon}</div><div class="deg">${h.temp>0?'+':''}${h.temp}°</div>`;
+      hourly.appendChild(el);
+    });
+
+    const tendays=document.getElementById('tendays'); tendays.innerHTML='';
+    data.tendays.forEach(d=>{
+      const el=document.createElement('div'); el.className='day';
+      el.innerHTML=`<div>${d.day}</div><div style="font-size:20px;margin:4px 0">${d.icon}</div><div class="dtemp">${d.temp>0?'+':''}${d.temp}°</div><div style="font-size:13px;color:var(--muted)">${d.low>0?'+':''}${d.low}°</div>`;
+      tendays.appendChild(el);
+    });
+  }
+
+  function toggleFav(){ alert('Добавлено в избранное (демо)'); }
+
+  (async()=>{
+    render(await fetchWeather());
+    fetchNASAData();
+    fetchNASAWeather();
+  })();
+</script>
+{% endblock %}
