@@ -1,160 +1,178 @@
-# Liberty - Social Media Backend API
+# Liberty - Погодное приложение
 
-A robust and scalable Django REST Framework backend for a social media application with weather integration.
+Веб-приложение для отображения погоды с интеграцией NASA Power API и социальными функциями.
 
-## Features
+## О проекте
 
-- User authentication with JWT
-- User profiles with follow/unfollow functionality
-- Create, read, update, and delete posts
-- Like/unlike posts
-- Comment on posts
-- Weather information integration
-- RESTful API endpoints
-- File uploads (profile pictures, post images)
-- Pagination, filtering, and search
+Liberty — это современное погодное приложение, которое предоставляет:
+- Текущую погоду и прогноз на 10 дней
+- УФ-индекс и информацию о пыльце
+- Интерактивную карту погоды (Windy)
+- Месячный прогноз погоды
+- REST API для интеграции с другими сервисами
+- Социальные функции (посты, комментарии, лайки)
 
-## Tech Stack
+## Технологический стек
 
-- **Backend:** Django 4.2
-- **Database:** SQLite (can be easily configured for PostgreSQL/MySQL)
-- **Authentication:** JWT (JSON Web Tokens)
-- **API Documentation:** Swagger/OpenAPI (coming soon)
-- **Image Processing:** Pillow
+### Backend
+- **Django 4.2** - веб-фреймворк
+- **Django REST Framework** - API
+- **SQLite** - база данных
+- **JWT** - аутентификация
 
-## Getting Started
+### Интеграции
+- **NASA Power API** - данные о погоде
+- **Geopy** - геокодирование
+- **Windy** - интерактивная карта
 
-### Prerequisites
+### Frontend
+- **HTML/CSS/JavaScript** - интерфейс
+- **Google Fonts (Inter)** - шрифты
 
-- Python 3.8+
-- pip (Python package manager)
-- Virtual environment (recommended)
+## Быстрый старт
 
-### Installation
+### Требования
 
-1. Clone the repository:
+- Python 3.8 или выше
+- pip (менеджер пакетов Python)
+
+### Установка и запуск
+
+1. **Клонируйте репозиторий:**
    ```bash
-   git clone <repository-url>
+   git clone <url-репозитория>
    cd liberty
    ```
 
-2. Create and activate a virtual environment:
+2. **Создайте виртуальное окружение:**
    ```bash
    python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```
 
-3. Install dependencies:
+3. **Активируйте виртуальное окружение:**
+   - Windows:
+     ```bash
+     venv\Scripts\activate
+     ```
+   - Linux/Mac:
+     ```bash
+     source venv/bin/activate
+     ```
+
+4. **Установите зависимости:**
    ```bash
    pip install -r requirements.txt
    ```
 
-4. Run migrations:
+5. **Примените миграции:**
    ```bash
    python manage.py migrate
    ```
 
-5. Create a superuser (admin):
+6. **Создайте суперпользователя (опционально):**
    ```bash
    python manage.py createsuperuser
    ```
 
-6. Run the development server:
+7. **Запустите сервер:**
    ```bash
    python manage.py runserver
    ```
 
-## API Endpoints
+8. **Откройте в браузере:**
+   ```
+   http://127.0.0.1:8000/
+   ```
 
-### Authentication
+## Основные страницы
 
-- `POST /api/v1/auth/register/` - Register a new user
-- `POST /api/v1/auth/login/` - Login and get JWT tokens
-- `POST /api/v1/auth/logout/` - Logout
-- `POST /api/v1/auth/token/` - Get JWT token (for API clients)
-- `POST /api/v1/auth/token/refresh/` - Refresh JWT token
+- **Главная** (`/`) - текущая погода и прогноз на день
+- **УФ-индекс** (`/uv-index/`) - информация об УФ-излучении
+- **Пыльца** (`/pollen/`) - данные о пыльце и аллергенах
+- **Прогноз на месяц** (`/month/`) - календарь погоды на месяц
+- **Прогноз на 10 дней** (`/10days/`) - детальный прогноз
+- **Админ-панель** (`/admin/`) - управление приложением
 
-### Users
+## API
 
-- `GET /api/v1/users/me/` - Get current user's profile
-- `GET /api/v1/users/<username>/` - Get user profile by username
-- `PUT /api/v1/users/me/` - Update current user's profile
-- `POST /api/v1/users/<username>/follow/` - Follow/unfollow a user
-- `GET /api/v1/users/<username>/posts/` - Get posts by a specific user
+### Погода
+- `GET /api/nasa-data/` - данные NASA APOD
+- `GET /api/nasa-weather/` - погодные данные NASA
+- `GET /api/v1/nasa/` - прокси для NASA API
+- `GET /api/v1/geocode/` - геокодирование городов
 
-### Posts
+### Аутентификация
+- `POST /api/v1/auth/register/` - регистрация
+- `POST /api/v1/auth/login/` - вход
+- `POST /api/v1/auth/token/` - получение JWT токена
+- `POST /api/v1/auth/token/refresh/` - обновление токена
 
-- `GET /api/v1/posts/` - List all posts (from followed users)
-- `POST /api/v1/posts/` - Create a new post
-- `GET /api/v1/posts/<pk>/` - Get a specific post
-- `PUT /api/v1/posts/<pk>/` - Update a post
-- `DELETE /api/v1/posts/<pk>/` - Delete a post
-- `POST /api/v1/posts/<post_id>/like/` - Like/unlike a post
-- `GET /api/v1/posts/<post_id>/comments/` - Get comments for a post
-- `POST /api/v1/posts/<post_id>/comments/` - Add a comment to a post
+### Пользователи и посты
+- `GET /api/v1/users/me/` - профиль текущего пользователя
+- `GET /api/v1/posts/` - список постов
+- `POST /api/v1/posts/` - создание поста
+- `POST /api/v1/posts/<id>/like/` - лайк поста
+- `POST /api/v1/posts/<id>/comments/` - комментарий к посту
 
-### Weather
-
-- `GET /` - Weather dashboard
-- `GET /uv-index/` - UV index information
-- `GET /pollen/` - Pollen information
-- `GET /month/` - Monthly weather forecast
-- `GET /10days/` - 10-day weather forecast
-- `GET /api/v1/nasa/` - NASA weather data API proxy
-- `GET /api/v1/geocode/` - Geocoding service
-
-## Environment Variables
-
-Create a `.env` file in the project root with the following variables:
-
-```
-DEBUG=True
-SECRET_KEY=your-secret-key-here
-ALLOWED_HOSTS=localhost,127.0.0.1
-```
-
-## Project Structure
+## Структура проекта
 
 ```
 liberty/
-├── Shym/                   # Main app
-│   ├── migrations/         # Database migrations
-│   ├── templates/          # HTML templates
-│   ├── __init__.py
-│   ├── admin.py           # Admin site configuration
-│   ├── apps.py            # App config
-│   ├── models.py          # Database models
-│   ├── permissions.py     # Custom permissions
-│   ├── serializers.py     # API serializers
-│   ├── urls.py           # URL routing
-│   └── views.py          # View functions and classes
-├── liberty/               # Project settings
-│   ├── __init__.py
-│   ├── asgi.py
-│   ├── settings.py       # Project settings
-│   ├── urls.py          # Main URL configuration
-│   └── wsgi.py
-├── media/                # User-uploaded files
-├── static/               # Static files
-├── manage.py            # Django management script
-└── requirements.txt     # Project dependencies
+├── Shym/                      # Основное приложение
+│   ├── migrations/            # Миграции базы данных
+│   ├── templates/             # HTML шаблоны
+│   │   └── Shym/HTML/         # Страницы погоды
+│   ├── models.py              # Модели данных
+│   ├── views.py               # Представления
+│   ├── urls.py                # Маршруты URL
+│   ├── serializers.py         # Сериализаторы API
+│   └── permissions.py         # Права доступа
+├── liberty/                   # Настройки проекта
+│   ├── settings.py            # Конфигурация Django
+│   └── urls.py                # Главные маршруты
+├── media/                     # Загруженные файлы
+├── static/                    # Статические файлы
+├── manage.py                  # Скрипт управления Django
+├── requirements.txt           # Зависимости Python
+└── README.md                  # Этот файл
 ```
 
-## Contributing
+## Возможные проблемы
 
-1. Fork the repository
-2. Create a new branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -am 'Add some feature'`
-4. Push to the branch: `git push origin feature/your-feature`
-5. Submit a pull request
+### Ошибка при активации виртуального окружения (Windows)
+Если PowerShell блокирует выполнение скриптов:
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+.\venv\Scripts\Activate.ps1
+```
 
-## License
+### Ошибка установки зависимостей
+Убедитесь, что используете Python 3.8 или выше:
+```bash
+python --version
+```
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Разработка
 
-## Acknowledgments
+### Создание миграций после изменения моделей
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
 
-- Django REST Framework
-- SimpleJWT
-- NASA Power API
-- Geopy
+### Сбор статических файлов
+```bash
+python manage.py collectstatic
+```
+
+## Авторы
+
+Проект разработан как учебное приложение для демонстрации возможностей Django и интеграции с внешними API.
+
+## Благодарности
+
+- **Django** - веб-фреймворк
+- **Django REST Framework** - REST API
+- **NASA Power API** - данные о погоде
+- **Geopy** - геокодирование
+- **Windy** - интерактивная карта погоды
