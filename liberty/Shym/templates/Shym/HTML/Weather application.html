@@ -2,7 +2,19 @@
 {% block title %}Weather — Demo{% endblock %}
 
 {% block extra_head %}
-{# сюда можно кинуть page-specific css при желании #}
+<style>
+  /* Prevent horizontal overflow on smaller screens */
+  .top { display: flex; gap: 18px; flex-wrap: wrap; }
+  .top .card { flex: 1 1 320px; min-width: 280px; }
+
+  /* Make embedded map responsive */
+  .embed-wrap { width: 100%; border-radius: 12px; overflow: hidden; }
+  .embed-wrap iframe { width: 100% !important; aspect-ratio: 13 / 9; height: auto; border: 0; display: block; }
+
+  /* Ensure no element causes horizontal scroll */
+  .main { overflow-x: hidden; }
+  .hourly { overflow-x: auto; }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -28,12 +40,12 @@
     </div>
 
     <div class="card" style="width:360px; display:flex; flex-direction:column; gap:12px">
-      <iframe
-        width="650"
-        height="450"
-        src="https://embed.windy.com/embed2.html?lat=42.315&lon=69.59&detailLat=42.315&detailLon=69.59&zoom=8&level=surface&overlay=wind&product=ecmwf"
-        frameborder="0">
-      </iframe>
+      <div class="embed-wrap">
+        <iframe
+          src="https://embed.windy.com/embed2.html?lat=42.315&lon=69.59&detailLat=42.315&detailLon=69.59&zoom=8&level=surface&overlay=wind&product=ecmwf"
+          frameborder="0">
+        </iframe>
+      </div>
       <div style="display:flex; gap:8px; justify-content:space-between">
         <button onclick="toggleFav()" style="padding:8px 12px; border-radius:10px; background:var(--glass); border:0; color:var(--muted)">Добавить в избранное</button>
         <div style="color:var(--muted); font-size:13px">Последнее обновление: <span id="updated">сейчас</span></div>
