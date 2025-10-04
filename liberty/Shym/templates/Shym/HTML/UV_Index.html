@@ -2,55 +2,68 @@
 {% block title %}УФ-индекс{% endblock %}
 
 {% block extra_head %}
-<script src="https://cdn.tailwindcss.com"></script>
 <style>
-  .uv-gradient { background: linear-gradient(180deg,#b8860b,#8b5a00); }
-  .sun-blob { width:110px; height:110px; border-radius:50%; background:#ffd54d; position:relative; display:flex; align-items:center; justify-content:center; }
+  .uv-gradient { background: linear-gradient(180deg,#b8860b,#8b5a00); padding: 24px; border-radius: 16px 16px 0 0; display: flex; gap: 24px; align-items: center; }
+  .uv-gradient-content { flex: 1; }
+  .uv-badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,0.2); font-size: 14px; }
+  .uv-title { font-size: 28px; font-weight: 700; margin-top: 12px; }
+  .uv-number { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,0.2); margin-left: 12px; }
+  .uv-desc { margin-top: 12px; color: rgba(255,255,255,0.9); }
+  .sun-blob { width:110px; height:110px; border-radius:50%; background:#ffd54d; display:flex; align-items:center; justify-content:center; }
   .little-eye { width:8px; height:8px; background:#222; border-radius:50%; box-shadow:14px 0 #222; }
+  .timeline { display: flex; gap: 8px; margin-top: 24px; }
   .timeline .bar { height:36px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-weight:600; min-width:44px; }
+  .bar-dark { background: #27272a; color: #71717a; }
+  .bar-amber { background: #d97706; color: #000; }
+  .bar-amber-light { background: #f59e0b; color: #000; }
+  .uv-bottom { padding: 24px; background: #27272a; border-radius: 0 0 16px 16px; }
+  .uv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .uv-item { padding: 16px; background: #18181b; border-radius: 12px; }
+  .uv-item h4 { font-weight: 600; margin-bottom: 12px; }
+  .color-circles { display: flex; gap: 8px; margin-top: 12px; }
+  .color-circle { width: 40px; height: 40px; border-radius: 50%; }
+  .col-span-2 { grid-column: span 2; }
 </style>
 {% endblock %}
 
 {% block content %}
   <div class="card">
-    <div class="uv-gradient p-6 flex gap-6 items-center" style="border-radius: 16px 16px 0 0;">
-      <div class="flex-1">
-        <div class="flex items-center gap-3">
-          <div class="px-3 py-1 rounded-full bg-black/20 text-sm">УФ‑индекс</div>
-          <div class="text-3xl font-bold ml-2">Сейчас умеренный <span class="ml-3 inline-block px-2 py-1 rounded-full bg-black/20">3</span></div>
-        </div>
-        <p class="mt-3 text-zinc-100/90">Солнце спокойное. Но крем с панамой не помешает</p>
-        <div class="mt-6 timeline flex items-center gap-2">
-          <div class="bar bg-zinc-800 text-zinc-400">09</div>
-          <div class="bar bg-amber-700 text-black">3</div>
-          <div class="bar bg-amber-600 text-black">4</div>
-          <div class="bar bg-amber-600 text-black">4</div>
-          <div class="bar bg-amber-500 text-black">5</div>
-          <div class="bar bg-amber-700 text-black">3</div>
-          <div class="bar bg-zinc-800 text-zinc-400">2</div>
-          <div class="bar bg-zinc-800 text-zinc-400">1</div>
-          <div class="bar bg-zinc-800 text-zinc-400">0</div>
+    <div class="uv-gradient">
+      <div class="uv-gradient-content">
+        <div class="uv-badge">УФ‑индекс</div>
+        <div class="uv-title">Сейчас умеренный <span class="uv-number">3</span></div>
+        <p class="uv-desc">Солнце спокойное. Но крем с панамой не помешает</p>
+        <div class="timeline">
+          <div class="bar bar-dark">09</div>
+          <div class="bar bar-amber">3</div>
+          <div class="bar bar-amber">4</div>
+          <div class="bar bar-amber">4</div>
+          <div class="bar bar-amber-light">5</div>
+          <div class="bar bar-amber">3</div>
+          <div class="bar bar-dark">2</div>
+          <div class="bar bar-dark">1</div>
+          <div class="bar bar-dark">0</div>
         </div>
       </div>
-      <div class="w-36 h-36 flex items-center justify-center">
+      <div>
         <div class="sun-blob"><div class="little-eye"></div></div>
       </div>
     </div>
-    <div class="p-6 bg-zinc-800" style="border-radius: 0 0 16px 16px;">
-      <div class="grid grid-cols-3 gap-4">
-        <div class="p-4 bg-zinc-900 rounded-lg">
-          <h4 class="font-semibold">Какой бывает УФ‑индекс</h4>
-          <div class="flex gap-2 mt-3">
-            <div class="w-10 h-10 rounded-full bg-lime-500"></div>
-            <div class="w-10 h-10 rounded-full bg-amber-400"></div>
-            <div class="w-10 h-10 rounded-full bg-orange-600"></div>
-            <div class="w-10 h-10 rounded-full bg-red-600"></div>
-            <div class="w-10 h-10 rounded-full bg-purple-700"></div>
+    <div class="uv-bottom">
+      <div class="uv-grid">
+        <div class="uv-item">
+          <h4>Какой бывает УФ‑индекс</h4>
+          <div class="color-circles">
+            <div class="color-circle" style="background: #84cc16;"></div>
+            <div class="color-circle" style="background: #fbbf24;"></div>
+            <div class="color-circle" style="background: #ea580c;"></div>
+            <div class="color-circle" style="background: #dc2626;"></div>
+            <div class="color-circle" style="background: #9333ea;"></div>
           </div>
         </div>
-        <div class="p-4 bg-zinc-900 rounded-lg col-span-2">
-          <h4 class="font-semibold">Часовой прогноз</h4>
-          <div class="mt-3 text-sm text-zinc-400">09:00 — 19:00 (показано цветами)</div>
+        <div class="uv-item col-span-2">
+          <h4>Часовой прогноз</h4>
+          <div style="margin-top: 12px; font-size: 14px; color: var(--muted);">09:00 — 19:00 (показано цветами)</div>
         </div>
       </div>
     </div>

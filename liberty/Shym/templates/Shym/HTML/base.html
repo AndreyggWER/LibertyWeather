@@ -31,7 +31,6 @@
     .nav a{color:var(--muted); text-decoration:none; padding:8px 10px; border-radius:8px; transition:.2s}
     .nav a:hover{background:var(--glass)}
     .nav a.active{background:var(--glass); color:#e6eef8}
-    .sidebar .download{margin-top:auto; padding:12px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent); color:var(--muted); font-size:14px}
 
     .main{flex:1; display:flex; flex-direction:column; gap:18px}
     .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); border-radius:16px; padding:18px}
@@ -67,13 +66,12 @@
     <aside class="sidebar card">
       <div class="logo"><span class="dot">Я</span> <div>Погода</div></div>
       <nav class="nav">
-        <a class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'Shym:index' %}">Главная</a>
-        <a class="{% if request.resolver_match.url_name == 'uv_index' %}active{% endif %}" href="{% url 'Shym:uv_index' %}">УФ-индекс</a>
-        <a class="{% if request.resolver_match.url_name == 'pollen' %}active{% endif %}" href="{% url 'Shym:pollen' %}">Пыльца</a>
-        <a class="{% if request.resolver_match.url_name == 'weather_month' %}active{% endif %}" href="{% url 'Shym:weather_month' %}">Прогноз на месяц</a>
-        <a class="{% if request.resolver_match.url_name == 'weather_10days' %}active{% endif %}" href="{% url 'Shym:weather_10days' %}">На 10 дней</a>
+        <a href="{% url 'Shym:index' %}" data-page="/">Главная</a>
+        <a href="{% url 'Shym:uv_index' %}" data-page="/uv-index/">УФ-индекс</a>
+        <a href="{% url 'Shym:pollen' %}" data-page="/pollen/">Пыльца</a>
+        <a href="{% url 'Shym:weather_month' %}" data-page="/month/">Прогноз на месяц</a>
+        <a href="{% url 'Shym:weather_10days' %}" data-page="/10days/">На 10 дней</a>
       </nav>
-      <button class="download">Скачать приложение</button>
     </aside>
 
     <main class="main">
@@ -91,6 +89,21 @@
   </div>
 
   <script>
+    // Подсветка активного пункта меню
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentPath = window.location.pathname;
+      const navLinks = document.querySelectorAll('.nav a');
+      
+      navLinks.forEach(link => {
+        const linkPath = link.getAttribute('data-page');
+        if (currentPath === linkPath || (linkPath !== '/' && currentPath.startsWith(linkPath))) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    });
+
     function searchCity() {
       const city = document.getElementById('citySearch').value;
       if (city) {
